@@ -9,8 +9,19 @@ import {
   Clock,
 } from "lucide-react";
 
-const WHATSAPP_URL =
-  "https://wa.me/33615341962?text=J%E2%80%99aimerais%20faire%20un%20point%20sur%20mon%20activit%C3%A9";
+const WHATSAPP = "https://wa.me/33615341962?text=";
+const WHATSAPP_URL = WHATSAPP + encodeURIComponent("J’aimerais faire un point sur mon activité");
+
+// Le message WhatsApp reprend ce que la personne a tapé dans le formulaire.
+function envoyerDemande(e) {
+  e.preventDefault();
+  const champs = new FormData(e.currentTarget);
+  const lire = (nom) => String(champs.get(nom) || "").trim();
+  const lignes = ["Bonjour, j’aimerais faire un point sur mon activité.", ""];
+  lignes.push(`Nom : ${lire("nom")}`, `Téléphone : ${lire("telephone")}`);
+  if (lire("metier")) lignes.push(`Métier et commune : ${lire("metier")}`);
+  window.open(WHATSAPP + encodeURIComponent(lignes.join("\n")), "_blank", "noopener");
+}
 
 const fadeUp = {
   hidden: { opacity: 0, y: 32 },
@@ -440,13 +451,17 @@ export default function BatiscaleLandingPage() {
 
           <div className="rounded-[1.75rem] bg-neutral-950 p-8 sm:p-9">
             <p className="mb-6 text-xl font-bold text-white">Laissez-nous votre numéro.</p>
-            <div className="space-y-4">
+            <form className="space-y-4" onSubmit={envoyerDemande}>
               <div className="flex flex-col gap-2">
                 <label htmlFor="nom" className="text-sm text-neutral-400">
                   Votre nom
                 </label>
                 <input
                   id="nom"
+                  name="nom"
+                  autoComplete="name"
+                  required
+                  pattern=".*\S.*"
                   type="text"
                   placeholder="Jean Dupont"
                   className="w-full rounded-2xl border border-neutral-700 bg-neutral-900 px-4 py-4 text-white outline-none focus:border-amber-500"
@@ -458,6 +473,10 @@ export default function BatiscaleLandingPage() {
                 </label>
                 <input
                   id="telephone"
+                  name="telephone"
+                  autoComplete="tel"
+                  required
+                  pattern=".*[0-9].*"
                   type="tel"
                   placeholder="06 00 00 00 00"
                   className="w-full rounded-2xl border border-neutral-700 bg-neutral-900 px-4 py-4 text-white outline-none focus:border-amber-500"
@@ -469,17 +488,18 @@ export default function BatiscaleLandingPage() {
                 </label>
                 <input
                   id="metier"
+                  name="metier"
                   type="text"
                   placeholder="Charpentier, Saint-Jean-de-Losne"
                   className="w-full rounded-2xl border border-neutral-700 bg-neutral-900 px-4 py-4 text-white outline-none focus:border-amber-500"
                 />
               </div>
-              <WhatsAppLink className="mt-1 flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-5 font-bold text-neutral-950 transition hover:bg-amber-400">
+              <button type="submit" className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-5 font-bold text-neutral-950 transition hover:bg-amber-400">
                 Demander mon point gratuit <ArrowRight size={19} />
-              </WhatsAppLink>
-            </div>
+              </button>
+            </form>
             <p className="mt-5 text-center text-sm text-neutral-400">
-              Trois champs, rien d'autre. Vous n'aurez pas à créer de compte.
+              WhatsApp s'ouvre avec votre message déjà écrit : il ne reste qu'à l'envoyer.
             </p>
           </div>
         </div>
@@ -495,7 +515,10 @@ export default function BatiscaleLandingPage() {
           <p className="max-w-sm text-sm text-neutral-400">
             On donne à votre réputation la portée qu'elle mérite. Pour les entreprises locales qui ont déjà fait leurs preuves.
           </p>
-          <span className="text-xs text-neutral-500">Mentions légales · Confidentialité</span>
+          <nav className="flex gap-5 text-sm text-neutral-300">
+            <a href="/mentions-legales/" className="py-2 underline-offset-4 hover:underline">Mentions légales</a>
+            <a href="/confidentialite/" className="py-2 underline-offset-4 hover:underline">Confidentialité</a>
+          </nav>
         </div>
       </footer>
     </main>
